@@ -33,24 +33,34 @@ const exportTimetable = () => {
 }
 
 const timetableImport = (event: Event) => {
+    const input = event.target as HTMLInputEvent;
+    const file = input.files[0];
 
+    file.text().then((data) => {
+        console.log(data);
+        localStorage.setItem("items", data);
+    });
+
+    timetableStore.loadFromLocalStorage();
 };
 
 </script>
 
 <template>
     <div class="ios-scroll">
-        <QRComponent />
-        <div class="m-3">
-            <input type="checkbox" @change="toggleRedTheme" :checked="settingsStore.settings.redMode" id="redtheme"/>
-            <label for="checkbox" class="pl-2">Red Theme</label>
+        <div class="">
+            <QRComponent />
+            <div class="m-3">
+                <input type="checkbox" @change="toggleRedTheme" :checked="settingsStore.settings.redMode" id="redtheme"/>
+                <label for="checkbox" class="pl-2">Red Theme</label>
+            </div>
         </div>
+        <button @click="exportTimetable" class="border-1 p-2 block m-2 w-[95%]" :style="{ backgroundColor: theme.buttoncolour }">Export Timetable</button>
+        <label for="file-input" class="border-1 p-2 block m-2 w-[95%]" :style="{ backgroundColor: theme.buttoncolour }">
+            Import Timetable
+        </label>
+        <input id="file-input" class="sr-only" type="file" hidden @change="timetableImport" />
     </div>
-    <button @click="exportTimetable" class="border-1 p-2 block m-2 w-[95%]" :style="{ backgroundColor: theme.buttoncolour }">Export Timetable</button>
-    <label for="file-input"  class="border-1 p-2 block m-2 w-[95%]" :style="{ backgroundColor: theme.buttoncolour }">
-        Upload File
-    </label>
-    <input id="file-input" class="sr-only" type="file" hidden @change="timetableImport" />
 </template>
 
 <style scoped></style>
