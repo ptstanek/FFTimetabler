@@ -47,7 +47,7 @@ const timetableImport = (event: Event) => {
 </script>
 
 <template>
-    <div class="ios-scroll">
+    <div class="ios-scroll pb-[150px]">
         <div class="">
             <QRComponent />
             <div class="m-3">
@@ -56,7 +56,7 @@ const timetableImport = (event: Event) => {
             </div>
         </div>
         <button @click="exportTimetable" class="border-1 p-2 block m-2 w-[95%]" :style="{ backgroundColor: theme.buttoncolour }">Export Timetable</button>
-        <label for="file-input" class="border-1 p-2 block m-2 w-[95%]" :style="{ backgroundColor: theme.buttoncolour }">
+        <label for="file-input" class="border-1 p-2 block m-2 w-[95%] text-center" :style="{ backgroundColor: theme.buttoncolour }">
             Import Timetable
         </label>
         <input id="file-input" class="sr-only" type="file" hidden @change="timetableImport" />
