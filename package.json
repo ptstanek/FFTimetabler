@@ -8,6 +8,9 @@
   "@parcel/resolver-default": {
     "packageExports": true
   },
+  "resolutions": {
+    "@lezer/lr": "1.4.13"
+  },
   "devDependencies": {
     "@parcel/packager-raw-url": "2.16.4",
     "@parcel/transformer-vue": "2.16.4",
