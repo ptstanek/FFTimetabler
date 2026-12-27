@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup lang="ts"> 
 
 import QRComponent from '../components/QRComponent.vue';
 import { useSettingsStore } from '../stores/settingsStore.ts';
