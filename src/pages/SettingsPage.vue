@@ -22,31 +22,34 @@ const exportTimetable = async () => {
     if(localStorage.getItem("items") !== null) {
         const data = localStorage.getItem("items");
 
+        console.log(getPWADisplayMode());
+        console.log(`Navigator can share: ${navigator.canShare()}`);
+
         // if the PWA is installed I want to use the navigator share functionality
         // there was an issue with timetable exports not working in the iOS PWA
-        if(getPWADisplayMode() == "standalone") { 
-            let file = new File([JSON.stringify(data)], "fftimetabler-export-" + Temporal.Now.plainDateISO().toString() + ".json", { type: 'application/json' });
-
-            try {
-                await navigator.share(file);
-            }
-            catch(error) {
-                console.error(error);
-            }
+        if(navigator.canShare()) { 
+            const file = new File([data], "fftimetabler-export.json", {
+                type: "application/json",
+            });
+            navigator.share({files: [file], title: "Timetable export"}).then(() => { console.log("shared") }).catch((error) => { console.error(error)});
         }
         else { // otherwise download the file like we did previously
-            let element = document.createElement('a');
-            element.setAttribute('href', 'data:application/json;charset=utf-8,' + encodeURIComponent(data));
-            element.setAttribute('download', 'fftimetabler-export.json');
-
-            element.style.display = 'none';
-            document.body.appendChild(element);
-
-            element.click();
-            document.body.removeChild(element);    
+            downloadFile(data);
         }
     }
 }
+
+const downloadFile = async (data) => { 
+    let element = document.createElement('a');
+    element.setAttribute('href', 'data:application/json;charset=utf-8,' + encodeURIComponent(data));
+    element.setAttribute('download', 'fftimetabler-export.json');
+
+    element.style.display = 'none';
+    document.body.appendChild(element);
+
+    element.click();
+    document.body.removeChild(element);    
+};
 
 const timetableImport = (event: Event) => {
     const input = event.target as HTMLInputEvent;
