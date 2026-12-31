@@ -2,7 +2,7 @@
 
 import QRComponent from '../components/QRComponent.vue';
 import { useSettingsStore } from '../stores/settingsStore.ts';
-import { onMounted, ref, inject } from 'vue';
+import { ref, inject } from 'vue';
 import { useTimetableItemStore } from '../stores/timetableItemStore';
 import getPWADisplayMode from '../util/PWAHelper';
 
@@ -19,23 +19,34 @@ const toggleRedTheme = () => {
 };
 
 const exportTimetable = async () => {
-    if(localStorage.getItem("items") !== null) {
-        const data = localStorage.getItem("items");
+    console.log(getPWADisplayMode());
+    console.log(`Navigator can share: ${navigator.canShare()}`);
 
-        console.log(getPWADisplayMode());
-        console.log(`Navigator can share: ${navigator.canShare()}`);
+    // if the PWA is installed I want to use the navigator share functionality
+    // there was an issue with timetable exports not working in the iOS PWA
 
-        // if the PWA is installed I want to use the navigator share functionality
-        // there was an issue with timetable exports not working in the iOS PWA
-        if(navigator.canShare()) { 
-            const file = new File([data], "fftimetabler-export.json", {
-                type: "application/json",
-            });
-            navigator.share({files: [file]}).then(() => { console.log("shared") }).catch((error) => { console.error(error)});
+    if(localStorage.getItem("items") === null) {
+        return;
+    }
+
+    const data = localStorage.getItem("items");
+    const file = new File([data], "fftimetabler-export.txt", {
+        type: "text/plain",
+    });
+    
+    if ((navigator.canShare && navigator.canShare({files: [file]})) && getPWADisplayMode() === 'standalone') {
+        try {
+            await navigator.share({files: [file]});
+            console.log('Shared successfully');
+        } catch (error) {
+            if (error.name !== 'AbortError') {
+                console.error('Share failed:', error);
+            }
         }
-        else { // otherwise download the file like we did previously
-            downloadFile(data);
-        }
+    }
+    else {
+        console.log("falling back to regular download");
+        downloadFile(data.value);
     }
 }
 
@@ -74,7 +85,7 @@ const timetableImport = (event: Event) => {
                 <label for="checkbox" class="pl-2">Red Theme</label>
             </div>
         </div>
-        <button @click="exportTimetable" class="border-1 p-2 block m-2 w-[95%]" :style="{ backgroundColor: theme.buttoncolour }">Export Timetable</button>
+        <button type="button" @click="exportTimetable" class="border-1 p-2 block m-2 w-[95%]" :style="{ backgroundColor: theme.buttoncolour }">Export Timetable</button>
         <label for="file-input" class="border-1 p-2 block m-2 w-[95%] text-center self-center" :style="{ backgroundColor: theme.buttoncolour }">
             Import Timetable
         </label>
