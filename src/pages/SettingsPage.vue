@@ -31,7 +31,7 @@ const exportTimetable = async () => {
             const file = new File([data], "fftimetabler-export.json", {
                 type: "application/json",
             });
-            navigator.share({files: [file], title: "Timetable export"}).then(() => { console.log("shared") }).catch((error) => { console.error(error)});
+            navigator.share({files: [file]}).then(() => { console.log("shared") }).catch((error) => { console.error(error)});
         }
         else { // otherwise download the file like we did previously
             downloadFile(data);
